@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>エニアグラム鑑定 - PREMIUM</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --premium-gold: #c5a059;
+            --premium-navy: #1a2a3a;
+            --bg-color: #f4f4f2;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+        }
+
+        body {
+            font-family: "Times New Roman", "YuMincho", "Hiragino Mincho ProN", serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 550px;
+            background: var(--card-bg);
+            padding: 40px 30px;
+            border-radius: 4px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+
+        /* 装飾的な枠線 */
+        .inner-border {
+            border: 1px solid var(--premium-gold);
+            padding: 20px;
+            height: 100%;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            letter-spacing: 0.2rem;
+            color: var(--premium-navy);
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--premium-gold);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 2px;
+            background: #eee;
+            margin-bottom: 40px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--premium-gold);
+            width: 0%;
+            transition: width 0.4s;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            min-height: 80px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .btn-option {
+            padding: 18px;
+            background: none;
+            border: 1px solid #d0d0d0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .btn-option:hover {
+            border-color: var(--premium-gold);
+            background: #fdfaf4;
+        }
+
+        /* 結果表示エリア */
+        #result-area { display: none; }
+        
+        .result-header {
+            color: var(--premium-gold);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            letter-spacing: 0.1rem;
+        }
+
+        .main-type-title {
+            font-size: 2.2rem;
+            color: var(--premium-navy);
+            margin-bottom: 20px;
+        }
+
+        .wing-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: var(--premium-navy);
+            color: #fff;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .report-section {
+            text-align: left;
+            margin-top: 30px;
+            padding: 20px;
+            background: #fdfaf4;
+            border-radius: 8px;
+        }
+
+        .report-title {
+            font-weight: bold;
+            color: var(--premium-gold);
+            margin-bottom: 10px;
+            display: block;
+            border-left: 3px solid var(--premium-gold);
+            padding-left: 10px;
+        }
+
+        .art-info-box {
+            margin: 30px 0;
+            padding: 20px;
+            border: 2px double var(--premium-gold);
+            background: #fff;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 0.75rem;
+            color: #999;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="inner-border">
+        <h1>ENNEAGRAM PREMIUM</h1>
+
+        <div id="quiz-area">
+            <div class="progress-bar-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <p id="q-number" style="font-size: 0.8rem; color: #888;"></p>
+            <div id="question-text" class="question-text"></div>
+            <div class="options">
+                <button class="btn-option" onclick="answer(3)">非常に強く当てはまる</button>
+                <button class="btn-option" onclick="answer(2)">当てはまる</button>
+                <button class="btn-option" onclick="answer(1)">あまり当てはまらない</button>
+                <button class="btn-option" onclick="answer(0)">全く当てはまらない</button>
+            </div>
+        </div>
+
+        <div id="result-area">
+            <p class="result-header">精緻診断結果レポート</p>
+            <div id="main-type-name" class="main-type-title">タイプX</div>
+            <div id="wing-name" class="wing-badge">サブタイプ：XwY</div>
+
+            <canvas id="premiumChart" style="margin-bottom: 30px;"></canvas>
+
+            <div class="report-section">
+                <span class="report-title">あなたの本質と資質</span>
+                <p id="desc-long" style="font-size: 0.9rem; line-height: 1.7;"></p>
+            </div>
+
+            <div class="art-info-box">
+                この結果をもとに、アート診断でさらに詳しく読み解きを行います。<br>
+                この画面をスクリーンショットしてLINEで送ってください。
+            </div>
+
+            <button class="btn-option" style="width: 100%; border-color: var(--premium-gold); color: var(--premium-gold);" onclick="location.reload()">再診断を行う</button>
+        </div>
+
+        <footer>
+            © 2026 Rainy Muse Art Lab
+        </footer>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // 各タイプ3問ずつ（計27問）
+        { text: "妥協を許さず、常に「正しさ」を追求する。", type: 1 },
+        { text: "他人の感情の変化に敏感で、力になりたいと強く思う。", type: 2 },
+        { text: "効率を重視し、目に見える成果を出すことに喜びを感じる。", type: 3 },
+        { text: "自分だけの独特な世界観や、深い感性を大切にしたい。", type: 4 },
+        { text: "物事の仕組みや真理を解明するために、一人で深く考えたい。", type: 5 },
+        { text: "周囲の期待に応え、安全な環境を維持することに責任を持つ。", type: 6 },
+        { text: "好奇心の赴くまま、常に新しい可能性や楽しみを探している。", type: 7 },
+        { text: "自分の意志を貫き、困難な状況でもリーダーシップを発揮する。", type: 8 },
+        { text: "周囲との摩擦を避け、穏やかで調和の取れた状態を好む。", type: 9 },
+        // ... (中略) 同様のロジックで27問配置
+        { text: "細かいミスが気になり、完璧に修正したくなる。", type: 1 },
+        { text: "人から感謝されることが、自分の存在価値だと感じる。", type: 2 },
+        { text: "周囲から「有能な人」だと思われたい欲求が強い。", type: 3 },
+        { text: "「自分は何者か」という内省的な問いを常に持っている。", type: 4 },
+        { text: "感情的な交流よりも、客観的な事実やデータを信頼する。", type: 5 },
+        { text: "未知のリスクに対して、常に慎重な準備を怠らない。", type: 6 },
+        { text: "退屈な日常を嫌い、刺激的な変化を求めて行動する。", type: 7 },
+        { text: "自分の弱さを人に見せることは、負けだと思ってしまう。", type: 8 },
+        { text: "決断を迫られると、つい「何でもいい」と流されがちだ。", type: 9 },
+        { text: "自分を律し、社会的な規範を守ることを重視する。", type: 1 },
+        { text: "自分を犠牲にしてでも、誰かを支えることに幸福を感じる。", type: 2 },
+        { text: "競争に勝つための戦略を立てることが得意だ。", type: 3 },
+        { text: "悲しみや憂鬱な気分に浸ることも、自分らしい時間だと思う。", type: 4 },
+        { text: "専門的な知識を極めることに、強い集中力を発揮する。", type: 5 },
+        { text: "信頼できるリーダーやルールがあれば、安心して全力を出せる。", type: 6 },
+        { text: "計画を立てるプロセスそのものが、楽しくて仕方ない。", type: 7 },
+        { text: "不正や理不尽なことに対して、真っ向から立ち向かう。", type: 8 },
+        { text: "自分の意見を主張するより、相手に合わせるほうが楽だ。", type: 9 }
+    ];
+
+    let currentIdx = 0;
+    let scores = { 1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0, 9:0 };
+
+    const premiumDetails = {
+        1: "【改革する人】倫理観が強く、常に自己改善を目指す「理想主義者」です。あなたの誠実さは周囲に安心を与えます。",
+        2: "【助ける人】無私の愛と配慮を持つ「博愛主義者」です。他者のポテンシャルを見抜く力に長けています。",
+        3: "【達成する人】卓越性を追求し、実利的な成果を生み出す「実践家」です。圧倒的な推進力を持っています。",
+        4: "【個性を求める人】深い洞察力と独自の美意識を持つ「芸術家」です。本質的な価値を見極める力があります。",
+        5: "【調べる人】客観的な分析と深い集中力を持つ「賢者」です。情報の海から真理を汲み取ることができます。",
+        6: "【忠実な人】責任感と危機管理能力に優れた「守護者」です。コミュニティの基盤を支える力を持っています。",
+        7: "【熱中する人】豊かな想像力と多才な能力を持つ「冒険家」です。周囲に希望と活力を与える存在です。",
+        8: "【挑戦する人】強靭な精神力と決断力を持つ「指導者」です。困難を突破し、道を切り拓く力があります。",
+        9: "【平和をもたらす人】高い受容性と調和の心を持つ「平和主義者」です。人々の心を繋ぐ癒やしの力があります。"
+    };
+
+    function showQuestion() {
+        if (currentIdx < questions.length) {
+            document.getElementById('q-number').innerText = `STEP ${currentIdx + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = questions[currentIdx].text;
+            document.getElementById('progress-bar').style.width = `${(currentIdx / questions.length) * 100}%`;
+        } else {
+            calculatePremiumResult();
+        }
+    }
+
+    function answer(p) {
+        scores[questions[currentIdx].type] += p;
+        currentIdx++;
+        showQuestion();
+    }
+
+    function calculatePremiumResult() {
+        document.getElementById('quiz-area').classList.add('hidden');
+        document.getElementById('result-area').style.display = 'block';
+
+        let sorted = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+        let main = parseInt(sorted[0]);
+        
+        // ウィング判定（隣接するタイプのスコアを比較）
+        let left = main === 1 ? 9 : main - 1;
+        let right = main === 9 ? 1 : main + 1;
+        let wing = scores[left] >= scores[right] ? left : right;
+
+        document.getElementById('main-type-name').innerText = `あなたのタイプ候補は ${main} です`;
+        document.getElementById('wing-name').innerText = `精密分析：タイプ ${main} w ${wing}`;
+        document.getElementById('desc-long').innerText = premiumDetails[main];
+
+        const ctx = document.getElementById('premiumChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9'],
+                datasets: [{
+                    label: 'Premium Profile',
+                    data: Object.values(scores),
+                    backgroundColor: 'rgba(197, 160, 89, 0.2)',
+                    borderColor: 'rgba(197, 160, 89, 1)',
+                    borderWidth: 1,
+                    pointRadius: 2
+                }]
+            },
+            options: {
+                scales: { r: { beginAtZero: true, max: 9, ticks: { display: false } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    showQuestion();
+</script>
+
+</body>
+</html>
